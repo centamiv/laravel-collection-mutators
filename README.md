@@ -17,8 +17,8 @@ The following methods are added to `Collection`, `LazyCollection`, and `Arr`:
 
 ## Requirements
 
-- PHP 8.1+
-- Laravel Support 10, 11, or 12
+- PHP 8.2+
+- Laravel Support 11, 12, or 13
 
 ## Installation
 
@@ -40,10 +40,11 @@ Centamiv\CollectionMutators\LazyCollectionMutatorsServiceProvider::class,
 
 ## Usage
 
-### `Collection::updateWhere()`
+### `updateWhere()`
 
-Update all items that match the given conditions and return a new collection.
+Update all items that match the given conditions and return the updated data.
 
+**Collection:**
 ```php
 $users = collect([
     ['id' => 1, 'name' => 'Taylor', 'active' => false],
@@ -56,10 +57,24 @@ $updated = $users->updateWhere(
 );
 ```
 
-### `Collection::deleteWhere()`
+**Array:**
+```php
+use Illuminate\Support\Arr;
+
+$users = [
+    ['id' => 1, 'name' => 'Taylor', 'active' => false],
+];
+
+$updated = Arr::updateWhere($users, ['id' => 1], ['name' => 'Otwell']);
+```
+
+---
+
+### `deleteWhere()`
 
 Remove all items that match the given conditions.
 
+**Collection:**
 ```php
 $users = collect([
     ['id' => 1, 'name' => 'Taylor'],
@@ -67,13 +82,25 @@ $users = collect([
 ]);
 
 $filtered = $users->deleteWhere(['id' => 1]);
-// Contains only Abigail
 ```
 
-### `Collection::upsertWhere()`
+**Array:**
+```php
+$users = [
+    ['id' => 1, 'name' => 'Taylor'],
+    ['id' => 2, 'name' => 'Abigail'],
+];
+
+$filtered = Arr::deleteWhere($users, ['id' => 1]);
+```
+
+---
+
+### `upsertWhere()`
 
 Update matching items if they exist, otherwise insert a new item.
 
+**Collection:**
 ```php
 $users = collect([
     ['id' => 1, 'name' => 'Taylor'],
@@ -86,23 +113,42 @@ $users->upsertWhere(['id' => 1], ['name' => 'Otwell']);
 $users->upsertWhere(['id' => 2], ['name' => 'Abigail']);
 ```
 
-### `Collection::toggleWhere()`
+**Array:**
+```php
+$users = [['id' => 1, 'name' => 'Taylor']];
+
+$result = Arr::upsertWhere($users, ['id' => 2], ['name' => 'Abigail']);
+```
+
+---
+
+### `toggleWhere()`
 
 Invert a boolean field for all matching items.
 
+**Collection:**
 ```php
 $users = collect([
     ['id' => 1, 'active' => false],
 ]);
 
 $users->toggleWhere(['id' => 1], 'active');
-// active is now true
 ```
 
-### `Collection::insertAfterKey()` / `insertBeforeKey()`
+**Array:**
+```php
+$users = [['id' => 1, 'active' => false]];
 
-Insert an element into an associative collection at a specific position.
+$result = Arr::toggleWhere($users, ['id' => 1], 'active');
+```
 
+---
+
+### `insertAfterKey()` / `insertBeforeKey()`
+
+Insert an element into an associative array or collection at a specific position.
+
+**Collection:**
 ```php
 $data = collect([
     'first' => 1,
@@ -111,12 +157,20 @@ $data = collect([
 
 $data->insertAfterKey('first', 2, 'second');
 // ['first' => 1, 'second' => 2, 'third' => 3]
-
-$data->insertBeforeKey('third', 2.5, 'two-and-half');
 ```
 
-### Multiple conditions
+**Array:**
+```php
+$data = ['first' => 1, 'third' => 3];
 
+$result = Arr::insertAfterKey($data, 'first', 2, 'second');
+```
+
+---
+
+### Advanced Features
+
+#### Multiple conditions
 All conditions in the `where` array must match.
 
 ```php
@@ -126,14 +180,12 @@ $result = $users->updateWhere(
 );
 ```
 
-### Dot notation for nested data
-
+#### Dot notation for nested data
 You can match and update nested values using dot notation.
 
 ```php
 $items = collect([
-    ['id' => 1, 'settings' => ['theme' => 'light', 'notifications' => true]],
-    ['id' => 2, 'settings' => ['theme' => 'dark', 'notifications' => false]],
+    ['id' => 1, 'settings' => ['theme' => 'light']],
 ]);
 
 $updated = $items->updateWhere(
@@ -142,59 +194,25 @@ $updated = $items->updateWhere(
 );
 ```
 
-### Object items are cloned
-
-When a matching item is an object, the package clones it before applying updates.
+#### Object items are cloned
+When a matching item is an object, the package clones it before applying updates to ensure immutability.
 
 ```php
 $user = (object) ['id' => 1, 'name' => 'Taylor'];
 
-$updated = collect([$user])->updateWhere(
-    ['id' => 1],
-    ['name' => 'Otwell']
-);
+$updated = collect([$user])->updateWhere(['id' => 1], ['name' => 'Otwell']);
 
-$user->name; // Taylor
+$user->name; // Taylor (unchanged)
 $updated->first()->name; // Otwell
 ```
 
-### `LazyCollection::updateWhere()`
-
+#### LazyCollection support
 The lazy version keeps the pipeline lazy and returns a new `LazyCollection`.
 
 ```php
 use Illuminate\Support\LazyCollection;
 
-$users = LazyCollection::make(function () {
-    yield ['id' => 1, 'name' => 'Taylor', 'active' => false];
-    yield ['id' => 2, 'name' => 'Abigail', 'active' => true];
-});
-
-$updated = $users->updateWhere(
-    ['id' => 1],
-    ['active' => true, 'name' => 'Otwell']
-);
-
-$results = $updated->all();
-```
-
-### `Arr::updateWhere()`
-
-Use the same API for plain arrays through Laravel's `Arr` helper.
-
-```php
-use Illuminate\Support\Arr;
-
-$users = [
-    ['id' => 1, 'name' => 'Taylor', 'role' => 'developer'],
-    ['id' => 2, 'name' => 'Abigail', 'role' => 'developer'],
-];
-
-$result = Arr::updateWhere(
-    $users,
-    ['id' => 1],
-    ['name' => 'Otwell']
-);
+$updated = $lazyUsers->updateWhere(['id' => 1], ['active' => true]);
 ```
 
 ## Testing

@@ -2,14 +2,15 @@
     "name": "centamiv/laravel-collection-mutators",
     "description": "Advanced mutators (updateWhere, deleteWhere, etc.) for Laravel Collections and Arr.",
     "type": "library",
+    "version": "13.0.0",
     "license": "MIT",
     "require": {
-        "php": "^8.1",
-        "illuminate/support": "^10.0|^11.0|^12.0"
+        "php": "^8.2",
+        "illuminate/support": "^11.0|^12.0|^13.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^10.10",
-        "phpunit/phpunit": "^10.0|^11.0"
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.0"
     },
     "autoload": {
         "psr-4": {
